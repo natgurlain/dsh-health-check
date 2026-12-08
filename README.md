@@ -50,7 +50,7 @@ Restart DSH, then open **Settings → Health**.
 
 | | |
 |---|---|
-| **Models** | Whether each provider's server answers, how fast, how many models it lists, and whether it accepts your API key. It asks for the list of models, which is free, never for a reply. |
+| **Models** | Whether each provider's server answers, how fast, how many models it lists, and whether it accepts your API key, when its list needs one. It asks for the list of models, which is free, never for a reply. |
 | **Plugins** | Each plugin you added: its version, and whether it loaded, failed, waits for something or is turned off, with the error text. Plugins DSH skipped because of their version say which version they need. The parts that come with DSH are counted, and listed only when one has a problem. |
 | **SSH hosts** | With [dsh-remote](https://github.com/natgurlain/dsh-remote): whether each host is connected, its DSH version, and problems with keeping its plugins in step. |
 | **Browser** | With [dsh-browser-agent](https://github.com/natgurlain/dsh-browser-agent): whether your browser is connected (from 0.4.2), whether the installed extension is the one that came with the plugin, and when a browser last answered. |
@@ -65,13 +65,13 @@ Sections about plugins you don't have are not shown. The page is in English and 
 - **Why a plugin failed, sometimes.** DSH writes a load error to its log once and keeps the last 1000 lines. The page finds the error that names the plugin or a file in its folder. If there is none, it says so; `dsh web` in a terminal prints it at start.
 - **Whether a page a plugin adds works.** Only the part of a plugin that runs in DSH itself is checked, not the part in the window.
 - **Whether a model replies.** A server that lists its models can still fail to answer a question. Finding out costs money, so the page doesn't try.
-- **Keys of some providers.** For providers that come with DSH, the page often can't know how the key is sent. It then asks without the key and says that it was not checked. Providers without a fixed address (some clouds) can't be asked at all.
+- **Keys of some providers.** Some clouds list their models to anyone. The page asks those a second time without the key, and says that the key was not checked. For providers that come with DSH, the page often can't know how the key is sent. It then asks without the key and says that it was not checked. Providers without a fixed address (some clouds) can't be asked at all.
 - **The version of an extension from a store.** The extension doesn't send it.
 - **That a host's plugins are in step.** dsh-remote writes down problems, not success, so the page can only say that no problem was reported since the host connected.
 
 ## What it contacts and reads
 
-- `GET` of the model list at each configured provider's own address, with the key and headers you set up for it, at most once a minute while the page is open (twice when the first answer was slow) and when you press **Check again**. It does not follow redirects. DeepSeek is not contacted without a saved key or a sign-in.
+- `GET` of the model list at each configured provider's own address, with the key and headers you set up for it, at most once a minute while the page is open (again when the first answer was slow, and once without the key to see whether the list is open to anyone) and when you press **Check again**. It does not follow redirects. DeepSeek is not contacted without a saved key or a sign-in.
 - Keys are read from DSH's own store for that request. They are not shown, stored or logged, and error texts are cleaned of anything that looks like a key, token or password.
 - Session logs in `~/.dsh/sessions`, and dsh-remote's copies of those on hosts, that changed in the last 24 hours. They are read from the end, in a separate thread, so conversations don't slow down. What was read once is not read again. On a busy day the first reading takes some seconds; the rest of the page doesn't wait for it.
 - dsh-remote's `plugin.log` per host, and dsh-browser-agent's extension version and record of browser calls.

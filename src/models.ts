@@ -31,6 +31,8 @@ export interface Target {
   headers: Record<string, string>
   /** `sent`: the request carries it. `missing`: configured, but DSH has none. `unchecked`: not sent, so a refusal says nothing about it. */
   key: 'sent' | 'missing' | 'unchecked' | 'none'
+  /** The settings name a key and DSH has none: it then refuses every request before asking the server. */
+  unusable?: boolean
   /** Values that must never appear in the result. */
   secrets: string[]
   /** A mistake in its settings that DSH reports while the rest still works. */
@@ -135,6 +137,7 @@ export async function modelTargets(services: Services): Promise<Target[]> {
       return { ...target, key: 'sent', secrets: [...target.secrets, key] }
     }
     if (target.key === 'none' && refs.length > 0) target.key = 'missing'
+    if (ref !== undefined) target.unusable = true
     return target
   }))
 }
@@ -211,7 +214,11 @@ export async function checkTarget(target: Target, request: typeof fetch = fetch,
     return { ...base, status: 'fail', detail: [answered, ['models.keyMissing']], fix: ['models.fix.keyMissing'] }
   }
   if (!response.ok) return { ...base, status: 'ok', detail: [answered, ['models.noList', status]] }
-  const detail: Message[] = [answered, ...(models === undefined ? [] : [['models.count', models] as Message]), ...(target.key === 'unchecked' ? [['models.keyUnchecked'] as Message] : [])]
+  if (target.unusable === true) return { ...base, status: 'fail', detail: [answered, ['models.keyNone']], fix: ['models.fix.keyMissing'] }
+  // Some clouds list their models to anyone, so this answer says nothing about the key.
+  const open = target.key === 'sent' && url.startsWith('https:') && await request(url, { method: 'GET', headers: { accept: 'application/json' }, redirect: 'manual', signal: AbortSignal.timeout(timeoutMs) })
+    .then(async (other) => { await other.body?.cancel().catch(() => undefined); return other.ok }).catch(() => false)
+  const detail: Message[] = [answered, ...(models === undefined ? [] : [['models.count', models] as Message]), ...(target.key === 'unchecked' ? [['models.keyUnchecked'] as Message] : []), ...(open ? [['models.keyOpenList'] as Message] : [])]
   if (models === 0) return { ...base, status: 'warn', detail, fix: ['models.fix.empty'] }
   if (ms > SLOW_MS) return { ...base, status: 'warn', detail: [...detail, ['models.slow']], fix: ['models.fix.slow'] }
   return { ...base, status: 'ok', detail }

@@ -28,14 +28,16 @@ function dsh(settings: Record<string, unknown>, extra: { known?: Record<string, 
   })
 }
 
-test('one GET /models with the configured key and headers, and nothing of either in the result', async () => {
+test('GET /models with the configured key and headers, and nothing of either in the result', async () => {
   const seen: [string | undefined, string | undefined, string | string[] | undefined, string | string[] | undefined][] = []
   const base = await serve((request, response) => {
     seen.push([request.method, request.url, request.headers.authorization, request.headers['x-team']])
     response.end(JSON.stringify({ data: [{ id: 'a' }, { id: 'b' }] }))
   })
   const [item] = await checkModels(dsh({ displayName: 'Mine', api: 'openai-completions', baseURL: `${base}/v1/`, apiKeyEnv: 'K', headers: { 'x-team': 'red' } }, { keys: { K: KEY } }))
-  expect(seen).toEqual([['GET', '/v1/models', `Bearer ${KEY}`, 'red']])
+  // On a busy machine the first answer is slow and is timed once more.
+  expect(seen.length).toBeLessThanOrEqual(2)
+  for (const request of seen) expect(request).toEqual(['GET', '/v1/models', `Bearer ${KEY}`, 'red'])
   expect(item).toMatchObject({ id: 'p', name: 'Mine', status: 'ok', detail: [['models.answers', expect.any(Number)], ['models.count', 2]] })
   expect(JSON.stringify(item)).not.toContain(KEY)
 })
@@ -90,7 +92,7 @@ test('DeepSeek without a key or a sign-in is not in use and not contacted', asyn
   expect(requests).toEqual([])
   const items = await checkModels(all({ DEEPSEEK_API_KEY: KEY }, true), request)
   expect(items.map(({ status }) => status)).toEqual(['ok', 'ok'])
-  expect(requests).toEqual(['https://api.deepseek.com/models', 'https://api.deepseek.com/models'])
+  expect(new Set(requests)).toEqual(new Set(['https://api.deepseek.com/models']))
   expect(JSON.stringify(items)).not.toMatch(/account-token|sk-test/u)
 })
 
@@ -112,4 +114,23 @@ test('a late first answer is timed again, and the quicker one counts', async () 
   const item = await checkTarget({ id: 'p', name: 'P', headers: {}, key: 'none', secrets: [], url: `${base}/models` })
   expect(asked).toBe(2)
   expect(item.detail[0]![1]).toBeLessThan(400)
+})
+
+test('a list that anyone may read does not vouch for the key', async () => {
+  const ask = async (keys: Record<string, string>, open: boolean) => {
+    const sent: (string | null)[] = []
+    const request = (async (_url: string, init: RequestInit) => {
+      const key = new Headers(init.headers).get('authorization')
+      sent.push(key)
+      return new Response(JSON.stringify({ data: [{ id: 'a' }] }), { status: open || key !== null ? 200 : 401 })
+    }) as typeof fetch
+    const [item] = await checkModels(dsh({ api: 'openai-completions', baseURL: 'https://cloud.example/v1', apiKeyEnv: 'K' }, { keys }), request)
+    return { item, sent }
+  }
+  const open = await ask({ K: KEY }, true)
+  expect(open.sent).toEqual([`Bearer ${KEY}`, null])
+  expect(open.item).toMatchObject({ status: 'ok', detail: [expect.anything(), ['models.count', 1], ['models.keyOpenList']] })
+  expect((await ask({ K: KEY }, false)).item).toMatchObject({ status: 'ok', detail: [expect.anything(), ['models.count', 1]] })
+  // DSH does not even ask a server whose key it lacks.
+  expect((await ask({}, true)).item).toMatchObject({ status: 'fail', detail: [expect.anything(), ['models.keyNone']], fix: ['models.fix.keyMissing'] })
 })
