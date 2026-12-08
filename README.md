@@ -53,7 +53,7 @@ Restart DSH, then open **Settings → Health**.
 | **Models** | Whether each provider's server answers, how fast, how many models it lists, and whether it accepts your API key. It asks for the list of models, which is free, never for a reply. |
 | **Plugins** | Each plugin you added: its version, and whether it loaded, failed, waits for something or is turned off, with the error text. Plugins DSH skipped because of their version say which version they need. The parts that come with DSH are counted, and listed only when one has a problem. |
 | **SSH hosts** | With [dsh-remote](https://github.com/natgurlain/dsh-remote): whether each host is connected, its DSH version, and problems with keeping its plugins in step. |
-| **Browser** | With [dsh-browser-agent](https://github.com/natgurlain/dsh-browser-agent): whether the installed extension is the one that came with the plugin, and when a browser last answered. |
+| **Browser** | With [dsh-browser-agent](https://github.com/natgurlain/dsh-browser-agent): whether your browser is connected (from 0.4.2), whether the installed extension is the one that came with the plugin, and when a browser last answered. |
 | **Approval cards and refused tools** | Those of the last 24 hours, by what caused them, with the latest of each and how you answered. |
 
 Sections about plugins you don't have are not shown. The page is in English and Chinese. While it is open it checks again every minute; **Check again** does it now.
@@ -66,7 +66,7 @@ Sections about plugins you don't have are not shown. The page is in English and 
 - **Whether a page a plugin adds works.** Only the part of a plugin that runs in DSH itself is checked, not the part in the window.
 - **Whether a model replies.** A server that lists its models can still fail to answer a question. Finding out costs money, so the page doesn't try.
 - **Keys of some providers.** For providers that come with DSH, the page often can't know how the key is sent. It then asks without the key and says that it was not checked. Providers without a fixed address (some clouds) can't be asked at all.
-- **Whether your browser is connected now**, and the version of an extension from a store. dsh-browser-agent tells neither to other plugins.
+- **The version of an extension from a store.** The extension doesn't send it.
 - **That a host's plugins are in step.** dsh-remote writes down problems, not success, so the page can only say that no problem was reported since the host connected.
 
 ## What it contacts and reads

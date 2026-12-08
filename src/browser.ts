@@ -1,8 +1,9 @@
 /**
  * dsh-browser-agent: its plugin, and the extension in the user's browser.
  *
- * The plugin tells nobody whether a browser is connected, and the extension
- * does not say which version it is. What can be read are the files: the
+ * From 0.4.2 the plugin says whether a browser is connected (the DSH service
+ * `browserAgentStatus`); the extension does not say which version it is. What
+ * else can be read are the files: the
  * extension that came with the plugin, the copy its installer put in DSH's
  * home folder, and the plugin's record of browser calls, which says when a
  * browser last answered.
@@ -70,6 +71,14 @@ export async function checkBrowser(services: Services, options: { extensionDir: 
   else Object.assign(version, { status: 'warn', detail: [['browser.mismatch', installed, packaged]], fix: ['browser.fix.mismatch'] })
 
   const answered = await lastAnswer(recordsDir)
-  const detail: Message[] = [['browser.unknown'], answered === undefined ? ['browser.neverAnswered'] : ['browser.lastAnswered', new Date(answered).toISOString()]]
-  return [{ id: 'connection', name: 'connection', status: 'unknown', detail, fix: ['browser.fix.check'] }, version]
+  const last: Message = answered === undefined ? ['browser.neverAnswered'] : ['browser.lastAnswered', new Date(answered).toISOString()]
+  const connected = (services.get('browserAgentStatus') as { connected?(): boolean } | undefined)?.connected?.()
+  const base = { id: 'connection', name: 'connection' }
+  // Not connected is no fault: the extension rests while no agent needs it and its panel is closed.
+  const connection: Item = connected === undefined
+    ? { ...base, status: 'unknown', detail: [['browser.unknown'], last], fix: ['browser.fix.check'] }
+    : connected
+      ? { ...base, status: 'ok', detail: [['browser.connected'], last] }
+      : { ...base, status: 'off', detail: [['browser.resting'], last], fix: ['browser.fix.check'] }
+  return [connection, version]
 }

@@ -30,7 +30,7 @@ test('SSH hosts: connected or not, DSH there, and plugins in step as far as dsh-
   expect(await checkHosts(services({ loader: loader(running(REMOTE_PLUGIN, { hosts: [] })) }), { remoteDir })).toBeUndefined()
 })
 
-test('browser: compares the installed extension with the plugin\'s, and never claims a connection', async () => {
+test('browser: compares the installed extension with the plugin\'s, and claims a connection only when the plugin says so', async () => {
   const dir = await folder()
   const options = { extensionDir: join(dir, 'installed'), recordsDir: join(dir, 'records') }
   const all = services({ loader: loader(running(BROWSER_PLUGIN)), pluginPackages: { packageOf: () => ({ name: BROWSER_PLUGIN, version: '1.0.0', dir: join(dir, 'plugin') }) } })
@@ -41,6 +41,9 @@ test('browser: compares the installed extension with the plugin\'s, and never cl
   expect(await checkBrowser(all, options)).toMatchObject([{ status: 'unknown', detail: [['browser.unknown'], ['browser.lastAnswered', T]] }, { status: 'warn', version: '1.0.0.4', detail: [['browser.mismatch', '1.0.0.4', '1.0.0.5']] }])
   await put(join(dir, 'installed', 'manifest.json'), '{"version":"1.0.0.5"}')
   expect((await checkBrowser(all, options))?.[1]).toMatchObject({ status: 'ok' })
+  for (const [connected, status] of [[true, 'ok'], [false, 'off']] as const) {
+    expect((await checkBrowser(services({ loader: loader(running(BROWSER_PLUGIN)), browserAgentStatus: { connected: () => connected } }), options))?.[0]).toMatchObject({ status })
+  }
   expect(await checkBrowser(services({ loader: loader() }), options)).toBeUndefined()
 })
 
