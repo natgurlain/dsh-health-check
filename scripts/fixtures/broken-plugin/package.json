@@ -1,0 +1,9 @@
+{
+  "name": "dsh-sample-notes",
+  "version": "1.4.0",
+  "description": "A plugin that fails to load, for the smoke test",
+  "type": "module",
+  "engines": { "dsh": ">=0.2.3-alpha.4 <0.3.0-0" },
+  "dsh": { "manifestVersion": 1, "bundle": { "patch": "./cordis.patch.yml" } },
+  "exports": { ".": "./index.js", "./cordis.patch.yml": "./cordis.patch.yml", "./package.json": "./package.json" }
+}
