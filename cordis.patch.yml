@@ -1,0 +1,12 @@
+# Health check for DeepSeek Harness.
+#
+# `dsh plugin add` registers this package's `dsh.bundle` manifest, so the
+# plugin mounts without an extra command-line option. It changes nothing:
+# it reads DSH's own state and recent session logs, and asks the model
+# servers you already configured for their list of models.
+# Open Settings -> Health.
+
+- insert:
+    - id: health-check
+      name: '@natgurlain/dsh-health-check'
+      config: {}
