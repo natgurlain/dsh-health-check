@@ -12,7 +12,9 @@ const T = '2026-01-02T03:04:05.000Z'
 test('SSH hosts: connected or not, DSH there, and plugins in step as far as dsh-remote tells', async () => {
   const remoteDir = await folder()
   const write = (host: string, ...lines: string[]) => put(join(remoteDir, host, 'plugin.log'), lines.map((text) => `${T} ${text}\n`).join(''))
-  await write('a', 'warn a: could not update its plugins (old)', 'info connected to a (box, DSH 1.0.0)')
+  // "a's DSH has no X" names a part that comes with DSH: the app's own window part, which no host has, or one a
+  // host on another DSH lacks, which the version check says. Upgrading dsh-remote would not change it.
+  await write('a', 'warn a: could not update its plugins (old)', 'info connected to a (box, DSH 1.0.0)', "warn a's DSH has no @deepseek-ai/dsh-desktop-host; conversations there run without it (a newer DSH there may have it)")
   await write('b', 'info connected to b (box, DSH 1.0.0)', 'warn b: could not update its plugins (no space)')
   await write('c', 'info connected to c (box, DSH 0.9.0)', 'warn c: ssh did not set up the connection within 20 s')
   await write('d', 'info connected to d (box, DSH 0.9.0)')

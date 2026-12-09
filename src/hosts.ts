@@ -39,7 +39,7 @@ export function readHostLog(alias: string, body: string): HostLog {
       log = { connectedAt: time, warnings: [], plugins: [], ...(version === undefined ? {} : { dsh: version }) }
     } else if (level === 'warn') {
       log.warnings.push(message)
-      if (/^[^:]+: (?:could not update its plugins|not sending |not following plugin changes|reading the .* profile's plugins)/u.test(message) || /'s DSH has no /u.test(message)) log.plugins.push(message)
+      if (/^[^:]+: (?:could not update its plugins|not sending |not following plugin changes|reading the .* profile's plugins)/u.test(message)) log.plugins.push(message)
     } else if (message.startsWith(`${alias}: installed `) || message.startsWith(`${alias}: removed `) || message.startsWith(`${alias}: plugins updated`)) {
       log.plugins = log.plugins.filter((warning) => !warning.includes('could not update its plugins'))
     }
