@@ -7,6 +7,7 @@
 **One page for DeepSeek Harness that shows what works, what doesn't, and how to fix it.**<br>
 Model servers, plugins, SSH hosts, the browser, and what asked for approval or was refused in the last day.
 
+[![npm](https://img.shields.io/npm/v/%40natgurlain%2Fdsh-health-check?label=npm)](https://www.npmjs.com/package/@natgurlain/dsh-health-check)
 [![CI](https://github.com/natgurlain/dsh-health-check/actions/workflows/ci.yml/badge.svg)](https://github.com/natgurlain/dsh-health-check/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![DSH](https://img.shields.io/badge/DSH-0.2.3--alpha.4-success)
@@ -34,7 +35,18 @@ Model servers, plugins, SSH hosts, the browser, and what asked for approval or w
 
 ## Quick start
 
-You need DSH 0.2.3-alpha.4 or later. The plugin is not on npm yet; install it from a checkout, with Node.js 24.9+ and pnpm:
+You need DSH 0.2.3-alpha.4 or later. In the DeepSeek Harness app, open **Plugins → Add plugin**, enter `@natgurlain/dsh-health-check` and install. For `dsh web`:
+
+```sh
+dsh plugin --profile web add @natgurlain/dsh-health-check
+```
+
+Restart DSH, then open **Settings → Health**.
+
+<details>
+<summary><b>Install from a checkout</b></summary>
+
+You need Node.js 24.9+ and pnpm.
 
 ```sh
 git clone https://github.com/natgurlain/dsh-health-check.git && cd dsh-health-check
@@ -44,7 +56,7 @@ dsh plugin --profile web add -w "@natgurlain/dsh-health-check@link:$PWD"
 
 For the desktop app's own profile, run the same `plugin` command with the CLI bundled in the app (`/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh` on macOS) and `--profile desktop`.
 
-Restart DSH, then open **Settings → Health**.
+</details>
 
 ## What it shows
 
@@ -110,6 +122,8 @@ Releases: bump `package.json` and push a `vX.Y.Z` tag; the release workflow test
 | <img src="https://github.com/natgurlain/dsh-self-context/blob/main/icon.svg?raw=true" width="36" alt=""> | [**dsh-self-context**](https://github.com/natgurlain/dsh-self-context) | The agent keeps a working graph and folds finished steps, so long tasks fit in context |
 | <img src="https://github.com/natgurlain/dsh-prompt-improver/blob/main/icon.svg?raw=true" width="36" alt=""> | [**dsh-prompt-improver**](https://github.com/natgurlain/dsh-prompt-improver) | An Improve button for the composer that knows your project's files |
 | <img src="https://github.com/natgurlain/dsh-token-usage/blob/main/icon.svg?raw=true" width="36" alt=""> | [**dsh-token-usage**](https://github.com/natgurlain/dsh-token-usage) | Where your tokens go, by day, model, project and session |
+| <img src="https://github.com/natgurlain/dsh-code-checker/blob/main/icon.svg?raw=true" width="36" alt=""> | [**dsh-code-checker**](https://github.com/natgurlain/dsh-code-checker) | Shows the agent the type errors and missing imports an edit introduced, right after the edit |
+| <img src="https://github.com/natgurlain/dsh-backup-model/blob/main/icon.svg?raw=true" width="36" alt=""> | [**dsh-backup-model**](https://github.com/natgurlain/dsh-backup-model) | When a model server can't be reached, requests go to a model you chose |
 
 ## License
 
