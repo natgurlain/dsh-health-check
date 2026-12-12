@@ -124,6 +124,9 @@ Releases: bump `package.json` and push a `vX.Y.Z` tag; the release workflow test
 | <img src="https://github.com/natgurlain/dsh-token-usage/blob/main/icon.svg?raw=true" width="36" alt=""> | [**dsh-token-usage**](https://github.com/natgurlain/dsh-token-usage) | Where your tokens go, by day, model, project and session |
 | <img src="https://github.com/natgurlain/dsh-code-checker/blob/main/icon.svg?raw=true" width="36" alt=""> | [**dsh-code-checker**](https://github.com/natgurlain/dsh-code-checker) | Shows the agent the type errors and missing imports an edit introduced, right after the edit |
 | <img src="https://github.com/natgurlain/dsh-backup-model/blob/main/icon.svg?raw=true" width="36" alt=""> | [**dsh-backup-model**](https://github.com/natgurlain/dsh-backup-model) | When a model server can't be reached, requests go to a model you chose |
+| <img src="https://github.com/natgurlain/dsh-approvals-relay/blob/main/icon.svg?raw=true" width="36" alt=""> | [**dsh-approvals-relay**](https://github.com/natgurlain/dsh-approvals-relay) | Approval cards that reach you, with Mac and phone notifications |
+| <img src="https://github.com/natgurlain/dsh-dev-ports/blob/main/icon.svg?raw=true" width="36" alt=""> | [**dsh-dev-ports**](https://github.com/natgurlain/dsh-dev-ports) | Agents take ports from your machine's registry and hand you friendly URLs |
+| <img src="https://github.com/natgurlain/dsh-queue-keeper/blob/main/icon.svg?raw=true" width="36" alt=""> | [**dsh-queue-keeper**](https://github.com/natgurlain/dsh-queue-keeper) | Queued messages survive restarts |
 
 ## License
 
